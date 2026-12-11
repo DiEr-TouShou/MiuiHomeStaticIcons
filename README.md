@@ -1,5 +1,7 @@
 # MiuiHomeStaticIcons（桌面图标轻量化）
 
+**语言 / Language**: 简体中文 | [繁體中文](./docs/readme/README.zh-TW.md) | [English](./docs/readme/README.en.md) | [日本語](./docs/readme/README.ja.md) | [한국어](./docs/readme/README.ko.md)
+
 一个极简、无联网、零权限的 **Modern `libxposed` (API 101/102)** 模块与 Miuix 应用，用于选择性禁用 HyperOS 系统桌面（`com.miui.home`）的 `LayerAdaptiveIconDrawable` 动态分层缓存，将普通自适应图标光栅化为单张静态 `BitmapDrawable` 并限制超大图标尺寸，大幅降低系统桌面常驻内存占用。
 
 > ⚠️ **v1.0.2 重大变更提示**：
@@ -33,7 +35,7 @@
 
 ## 使用方法
 
-1. 从 [Releases](../../releases) 下载并安装 `MiuiHomeStaticIcons.apk`（若曾安装 `v1.0.1` 或 `v1.0.2-alpha.1`，请先卸载旧包 `io.local.miuihomestaticicons`）；
+1. 从 [Releases](https://github.com/DiEr-TouShou/MiuiHomeStaticIcons/releases) 下载并安装 `MiuiHomeStaticIcons.apk`（若曾安装 `v1.0.1` 或 `v1.0.2-alpha.1`，请先卸载旧包 `io.local.miuihomestaticicons`）；
 2. 打开本应用，阅读并同意首次启动协议；
 3. 在 **LSPosed 管理器** → 模块 → 启用 **「桌面图标轻量化」**（确认作用域已勾选 **系统桌面 (`com.miui.home`)**）；
 4. 返回应用主页确认显示「已激活」与框架版本，按需在「设置」中调整开关后，点击右上角或底部 **「立即重启系统桌面使配置生效」** 并确认即可生效。
