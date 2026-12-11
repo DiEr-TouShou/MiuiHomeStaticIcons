@@ -29,8 +29,11 @@ public class MainHook implements IXposedHookLoadPackage {
     private static final Set<String> MAML_DYNAMIC_PKGS = new HashSet<>(Arrays.asList(
             "com.android.deskclock",
             "com.android.calendar",
+            "com.xiaomi.calendar",
             "com.miui.weather2"
     ));
+
+    private static final ThreadLocal<Boolean> SKIP_FLATTEN = new ThreadLocal<>();
 
     private volatile XSharedPreferences prefs;
 
@@ -72,33 +75,57 @@ public class MainHook implements IXposedHookLoadPackage {
                 + ", keepMaml=" + p.getBoolean(Prefs.KEY_KEEP_MAML_DYNAMIC, Prefs.DEF_KEEP_MAML_DYNAMIC)
                 + ", iconSize=" + p.getInt(Prefs.KEY_ICON_SIZE, Prefs.DEF_ICON_SIZE));
 
-        hookLayerAdaptiveUtils(lpparam.classLoader);
+        hookGetLayerAdaptiveDrawable(lpparam.classLoader);
         hookIconProvider(lpparam.classLoader);
     }
 
-    private void hookLayerAdaptiveUtils(ClassLoader cl) {
+    private void hookGetLayerAdaptiveDrawable(ClassLoader cl) {
         try {
-            Class<?> cls = XposedHelpers.findClassIfExists(
-                    "com.miui.home.common.drawable.LayerAdaptiveIconDrawableUtils", cl);
+            Class<?> cls = XposedHelpers.findClassIfExists("com.miui.home.icon.IconProvider", cl);
             if (cls == null) {
-                XposedBridge.log(TAG + "LayerAdaptiveIconDrawableUtils not found");
+                XposedBridge.log(TAG + "IconProvider not found for getLayerAdaptiveDrawable");
                 return;
             }
-            XposedHelpers.findAndHookMethod(cls, "isSupport", new XC_MethodHook() {
-                @Override
-                protected void afterHookedMethod(MethodHookParam param) {
-                    try {
-                        XSharedPreferences p = getPrefs();
-                        if (p.getBoolean(Prefs.KEY_ENABLED, Prefs.DEF_ENABLED)
-                                && p.getBoolean(Prefs.KEY_DISABLE_LAYER_ADAPTIVE, Prefs.DEF_DISABLE_LAYER_ADAPTIVE)) {
-                            param.setResult(Boolean.FALSE);
+            XposedHelpers.findAndHookMethod(
+                    cls,
+                    "getLayerAdaptiveDrawable",
+                    LauncherActivityInfo.class,
+                    AdaptiveIconDrawable.class,
+                    Drawable.class,
+                    new XC_MethodHook() {
+                        @Override
+                        protected void beforeHookedMethod(MethodHookParam param) {
+                            try {
+                                XSharedPreferences p = getPrefs();
+                                if (!p.getBoolean(Prefs.KEY_ENABLED, Prefs.DEF_ENABLED)
+                                        || !p.getBoolean(Prefs.KEY_DISABLE_LAYER_ADAPTIVE, Prefs.DEF_DISABLE_LAYER_ADAPTIVE)) {
+                                    return;
+                                }
+
+                                LauncherActivityInfo info = (param.args != null && param.args.length > 0
+                                        && param.args[0] instanceof LauncherActivityInfo)
+                                        ? (LauncherActivityInfo) param.args[0]
+                                        : null;
+                                Drawable adaptiveIcon = (param.args != null && param.args.length > 1
+                                        && param.args[1] instanceof Drawable)
+                                        ? (Drawable) param.args[1]
+                                        : null;
+
+                                if (p.getBoolean(Prefs.KEY_KEEP_MAML_DYNAMIC, Prefs.DEF_KEEP_MAML_DYNAMIC)
+                                        && isDynamicIcon(adaptiveIcon, info)) {
+                                    SKIP_FLATTEN.set(Boolean.TRUE);
+                                    return;
+                                }
+
+                                if (adaptiveIcon != null) {
+                                    param.setResult(adaptiveIcon);
+                                }
+                            } catch (Throwable t) {
+                                XposedBridge.log(t);
+                            }
                         }
-                    } catch (Throwable t) {
-                        XposedBridge.log(t);
-                    }
-                }
-            });
-            XposedBridge.log(TAG + "Hooked LayerAdaptiveIconDrawableUtils.isSupport()");
+                    });
+            XposedBridge.log(TAG + "Hooked IconProvider.getLayerAdaptiveDrawable(...)");
         } catch (Throwable t) {
             XposedBridge.log(t);
         }
@@ -117,8 +144,18 @@ public class MainHook implements IXposedHookLoadPackage {
                     LauncherActivityInfo.class,
                     new XC_MethodHook() {
                         @Override
+                        protected void beforeHookedMethod(MethodHookParam param) {
+                            SKIP_FLATTEN.set(Boolean.FALSE);
+                        }
+
+                        @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             try {
+                                boolean skip = Boolean.TRUE.equals(SKIP_FLATTEN.get());
+                                if (skip) {
+                                    return;
+                                }
+
                                 Object resObj = param.getResult();
                                 if (!(resObj instanceof Drawable)) {
                                     return;
@@ -130,8 +167,13 @@ public class MainHook implements IXposedHookLoadPackage {
                                 }
 
                                 Drawable drawable = (Drawable) resObj;
+                                LauncherActivityInfo info = (param.args != null && param.args.length > 0
+                                        && param.args[0] instanceof LauncherActivityInfo)
+                                        ? (LauncherActivityInfo) param.args[0]
+                                        : null;
+
                                 boolean keepMaml = p.getBoolean(Prefs.KEY_KEEP_MAML_DYNAMIC, Prefs.DEF_KEEP_MAML_DYNAMIC);
-                                if (keepMaml && shouldSkipDynamic(drawable, param.args)) {
+                                if (keepMaml && isDynamicIcon(drawable, info)) {
                                     return;
                                 }
 
@@ -157,6 +199,8 @@ public class MainHook implements IXposedHookLoadPackage {
                                 }
                             } catch (Throwable t) {
                                 XposedBridge.log(t);
+                            } finally {
+                                SKIP_FLATTEN.remove();
                             }
                         }
                     });
@@ -166,13 +210,18 @@ public class MainHook implements IXposedHookLoadPackage {
         }
     }
 
-    private static boolean shouldSkipDynamic(Drawable drawable, Object[] args) {
-        String clsName = drawable.getClass().getName();
-        if (clsName.contains("Maml") || clsName.contains("Fancy") || clsName.contains("Animating")) {
-            return true;
+    private static boolean isDynamicIcon(Drawable drawable, LauncherActivityInfo info) {
+        if (drawable != null) {
+            String clsName = drawable.getClass().getName();
+            if (clsName.contains("Maml")
+                    || clsName.contains("Fancy")
+                    || clsName.contains("Animating")
+                    || clsName.contains("Dynamic")) {
+                return true;
+            }
         }
-        if (args != null && args.length > 0 && args[0] instanceof LauncherActivityInfo) {
-            ComponentName cn = ((LauncherActivityInfo) args[0]).getComponentName();
+        if (info != null) {
+            ComponentName cn = info.getComponentName();
             if (cn != null && MAML_DYNAMIC_PKGS.contains(cn.getPackageName())) {
                 return true;
             }

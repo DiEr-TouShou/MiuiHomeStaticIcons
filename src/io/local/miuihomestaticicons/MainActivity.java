@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -29,7 +30,9 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private boolean isActivated = false;
 
-    private final List<View> interactiveControls = new ArrayList<>();
+    private final List<View> subControls = new ArrayList<>();
+    private final List<View> subControlRows = new ArrayList<>();
+    private LinearLayout sizeCard;
     private Switch swEnabled;
     private Switch swDisableLayer;
     private Switch swFlattenAdaptive;
@@ -39,6 +42,7 @@ public class MainActivity extends Activity {
     private RadioButton rb180;
     private RadioButton rb192;
     private RadioButton rb216;
+    private Button btnReset;
     private TextView tvStatusTitle;
     private TextView tvStatusDesc;
     private LinearLayout statusCard;
@@ -138,23 +142,23 @@ public class MainActivity extends Activity {
         // Toggles Card
         LinearLayout toggleCard = createCard(cardColor);
         swEnabled = addSwitchRow(toggleCard, "总开关：启用模块",
-                "关闭后完全放行系统桌面原生图标逻辑", titleColor, subColor, dividerColor, true);
+                "关闭后完全放行系统桌面原生图标逻辑", titleColor, subColor, dividerColor, true, false);
         swDisableLayer = addSwitchRow(toggleCard, "禁用动态分层图标 (LayerAdaptive)",
-                "拦截 LayerAdaptiveIconDrawableUtils.isSupport()，阻止 4~6 层缓存分配",
-                titleColor, subColor, dividerColor, true);
+                "选择性拦截 IconProvider.getLayerAdaptiveDrawable()，阻止普通图标分配 4~6 层缓存",
+                titleColor, subColor, dividerColor, true, true);
         swFlattenAdaptive = addSwitchRow(toggleCard, "压平自适应图标为单张静态图",
                 "将 AdaptiveIconDrawable 光栅化为单张 ARGB_8888 静态图",
-                titleColor, subColor, dividerColor, true);
+                titleColor, subColor, dividerColor, true, true);
         swDownscale = addSwitchRow(toggleCard, "缩放超大静态图标",
                 "限制超过目标尺寸的 BitmapDrawable（拦截 1104×1104 等巨型图）",
-                titleColor, subColor, dividerColor, true);
+                titleColor, subColor, dividerColor, true, true);
         swKeepMaml = addSwitchRow(toggleCard, "保留动态时钟 / 日历 / 天气图标",
                 "跳过 MAML 动态图标与时钟、日历、天气包名",
-                titleColor, subColor, dividerColor, false);
+                titleColor, subColor, dividerColor, false, true);
         addCardWithMargin(root, toggleCard, 12);
 
         // Size Card
-        LinearLayout sizeCard = createCard(cardColor);
+        sizeCard = createCard(cardColor);
         TextView tvSizeTitle = new TextView(this);
         tvSizeTitle.setText("目标图标分辨率");
         tvSizeTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -171,9 +175,9 @@ public class MainActivity extends Activity {
         rb192 = addRadio(rgSize, 192, "192 px（约 144 KiB / 张）", titleColor);
         rb216 = addRadio(rgSize, 216, "216 px（高清，约 182 KiB / 张）", titleColor);
         sizeCard.addView(rgSize, lpRg);
-        interactiveControls.add(rb180);
-        interactiveControls.add(rb192);
-        interactiveControls.add(rb216);
+        subControls.add(rb180);
+        subControls.add(rb192);
+        subControls.add(rb216);
         addCardWithMargin(root, sizeCard, 14);
 
         // Action Buttons
@@ -186,7 +190,7 @@ public class MainActivity extends Activity {
         });
         addCardWithMargin(root, btnRestart, 10);
 
-        Button btnReset = createButton("恢复默认设置",
+        btnReset = createButton("恢复默认设置",
                 isDark ? Color.parseColor("#2A303D") : Color.parseColor("#E5E9F0"), titleColor);
         btnReset.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -194,15 +198,11 @@ public class MainActivity extends Activity {
                 resetDefaults();
             }
         });
-        interactiveControls.add(btnReset);
         addCardWithMargin(root, btnReset, 8);
 
         loadStateToUi();
+        updateControlsEnabledState();
         bindListeners();
-
-        for (View v : interactiveControls) {
-            v.setEnabled(isActivated);
-        }
 
         setContentView(scroll);
     }
@@ -226,12 +226,39 @@ public class MainActivity extends Activity {
         else rb180.setChecked(true);
     }
 
+    private void updateControlsEnabledState() {
+        swEnabled.setEnabled(isActivated);
+        btnReset.setEnabled(isActivated);
+        btnReset.setAlpha(isActivated ? 1.0f : 0.45f);
+
+        boolean subEnabled = isActivated && swEnabled.isChecked();
+        for (View v : subControls) {
+            v.setEnabled(subEnabled);
+        }
+        float alpha = subEnabled ? 1.0f : 0.45f;
+        for (View row : subControlRows) {
+            row.setAlpha(alpha);
+        }
+        if (sizeCard != null) {
+            sizeCard.setAlpha(alpha);
+        }
+    }
+
     private void bindListeners() {
-        bindSwitch(swEnabled, Prefs.KEY_ENABLED);
-        bindSwitch(swDisableLayer, Prefs.KEY_DISABLE_LAYER_ADAPTIVE);
-        bindSwitch(swFlattenAdaptive, Prefs.KEY_FLATTEN_ADAPTIVE);
-        bindSwitch(swDownscale, Prefs.KEY_DOWNSCALE_OVERSIZE);
-        bindSwitch(swKeepMaml, Prefs.KEY_KEEP_MAML_DYNAMIC);
+        swEnabled.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (prefs != null) {
+                    prefs.edit().putBoolean(Prefs.KEY_ENABLED, isChecked).apply();
+                }
+                updateControlsEnabledState();
+            }
+        });
+
+        bindSubSwitch(swDisableLayer, Prefs.KEY_DISABLE_LAYER_ADAPTIVE);
+        bindSubSwitch(swFlattenAdaptive, Prefs.KEY_FLATTEN_ADAPTIVE);
+        bindSubSwitch(swDownscale, Prefs.KEY_DOWNSCALE_OVERSIZE);
+        bindSubSwitch(swKeepMaml, Prefs.KEY_KEEP_MAML_DYNAMIC);
 
         rgSize.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
@@ -245,10 +272,10 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void bindSwitch(Switch sw, final String key) {
-        sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+    private void bindSubSwitch(Switch sw, final String key) {
+        sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
-            public void onCheckedChanged(android.widget.CompoundButton buttonView, boolean isChecked) {
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (prefs != null) {
                     prefs.edit().putBoolean(key, isChecked).apply();
                 }
@@ -267,6 +294,7 @@ public class MainActivity extends Activity {
                 .putInt(Prefs.KEY_ICON_SIZE, Prefs.DEF_ICON_SIZE)
                 .apply();
         loadStateToUi();
+        updateControlsEnabledState();
         Toast.makeText(this, "已恢复默认设置", Toast.LENGTH_SHORT).show();
     }
 
@@ -314,7 +342,8 @@ public class MainActivity extends Activity {
     }
 
     private Switch addSwitchRow(LinearLayout card, String title, String subtitle,
-                                int titleColor, int subColor, int dividerColor, boolean addDivider) {
+                                int titleColor, int subColor, int dividerColor,
+                                boolean addDivider, boolean isSubControl) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -342,7 +371,11 @@ public class MainActivity extends Activity {
         row.addView(texts, lpTexts);
         row.addView(sw);
         card.addView(row);
-        interactiveControls.add(sw);
+
+        if (isSubControl) {
+            subControls.add(sw);
+            subControlRows.add(row);
+        }
 
         if (addDivider) {
             View div = new View(this);
