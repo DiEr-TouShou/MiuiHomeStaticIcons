@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">홈 아이콘 경량화</string>
+    <string name="module_description">HyperOS 런처의 LayerAdaptiveIconDrawable 동적 계층 캐시를 선택적으로 비활성화하고 정적 비트맵으로 평면화하여 메모리 점유를 크게 줄입니다.</string>
+</resources>

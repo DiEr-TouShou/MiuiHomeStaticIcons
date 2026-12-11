@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">桌面图标轻量化</string>
+    <string name="module_description">选择性禁用 HyperOS 系统桌面 LayerAdaptiveIconDrawable 动态分层缓存，将普通自适应图标压平为单张静态位图以大幅降低内存占用。</string>
+</resources>

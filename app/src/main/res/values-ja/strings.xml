@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ホームアイコン軽量化</string>
+    <string name="module_description">HyperOS ホームの LayerAdaptiveIconDrawable 動的レイヤーキャッシュを選択的に無効化し、静的ビットマップ化してメモリ消費を大幅に削減します。</string>
+</resources>

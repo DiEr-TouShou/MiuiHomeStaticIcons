@@ -1,5 +1,7 @@
 # 最终用户许可协议（EULA）/ 使用须知与免责声明
 
+**语言 / Language**: 简体中文 | [繁體中文](./docs/eula/EULA.zh-TW.md) | [English](./docs/eula/EULA.en.md) | [日本語](./docs/eula/EULA.ja.md) | [한국어](./docs/eula/EULA.ko.md)
+
 **软件名称**：桌面图标轻量化（MiuiHomeStaticIcons）  
 **开源协议**：GNU General Public License v3.0（[GPL-3.0](./LICENSE)）  
 **最后更新日期**：2026 年 12 月 11 日

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">桌面圖示輕量化</string>
+    <string name="module_description">選擇性停用 HyperOS 系統桌面 LayerAdaptiveIconDrawable 動態分層快取，將一般自適應圖示點陣化為單張靜態圖以大幅降低記憶體佔用。</string>
+</resources>
