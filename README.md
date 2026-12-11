@@ -43,3 +43,9 @@ pwsh -File build.ps1
 ```
 
 产物输出至 `build/MiuiHomeStaticIcons.apk`。
+
+## 开源协议与用户协议
+
+- 开源许可证：[GNU General Public License v3.0 (GPL-3.0)](./LICENSE)
+- 最终用户许可协议 / 使用须知与免责声明：[EULA.md](./EULA.md)
+
