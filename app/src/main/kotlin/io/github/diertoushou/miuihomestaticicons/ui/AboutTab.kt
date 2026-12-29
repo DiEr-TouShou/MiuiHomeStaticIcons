@@ -83,6 +83,7 @@ fun AboutTab(
     val heroHeight = (configuration.screenHeightDp * 0.58f).coerceIn(420f, 540f).dp
     val collapseRangePx = with(LocalDensity.current) { (heroHeight * 0.62f).toPx() }
 
+    var licenseOnly by remember { mutableStateOf(false) }
     var showEulaDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showCreditsDialog by remember { mutableStateOf(false) }
@@ -331,7 +332,7 @@ fun AboutTab(
                         ArrowPreference(
                             title = strings.aboutEulaTitle,
                             summary = strings.aboutEulaSummary,
-                            onClick = { showEulaDialog = true },
+                            onClick = { licenseOnly = false; showEulaDialog = true },
                         )
                         HorizontalDivider()
                         ArrowPreference(
@@ -343,7 +344,7 @@ fun AboutTab(
                         ArrowPreference(
                             title = strings.aboutLicenseTitle,
                             summary = strings.aboutLicenseSummary,
-                            onClick = { SystemInfo.openUrl(context, Prefs.GITHUB_LICENSE_URL) },
+                            onClick = { licenseOnly = true; showEulaDialog = true },
                         )
                     }
                 }
@@ -407,7 +408,7 @@ fun AboutTab(
     // EULA Dialog
     OverlayDialog(
         show = showEulaDialog,
-        title = strings.aboutEulaTitle,
+        title = if (licenseOnly) strings.aboutLicenseTitle else strings.aboutEulaTitle,
         onDismissRequest = { showEulaDialog = false },
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -418,7 +419,11 @@ fun AboutTab(
                     .verticalScroll(rememberScrollState()),
             ) {
                 Text(
-                    text = eulaAnnotated,
+                    text = if (licenseOnly) {
+                        remember { androidx.compose.ui.text.AnnotatedString(
+                            context.assets.open("LICENSE").bufferedReader().use { it.readText() }
+                        ) }
+                    } else eulaAnnotated,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                     color = MiuixTheme.colorScheme.onSurface,

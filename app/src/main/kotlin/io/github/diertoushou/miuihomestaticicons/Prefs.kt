@@ -18,7 +18,7 @@ object Prefs {
     const val DEF_KEEP_MAML_DYNAMIC = true
     const val DEF_ICON_SIZE = 180
 
-    const val KEY_EULA_ACCEPTED = "eula_accepted"
+    const val KEY_EULA_ACCEPTED = "eula_accepted_mitnc_1_1"
     const val KEY_THEME_MODE = "theme_mode"
     const val KEY_APP_LANGUAGE = "app_language"
 
@@ -28,5 +28,4 @@ object Prefs {
 
     const val GITHUB_AUTHOR_URL = "https://github.com/DiEr-TouShou"
     const val GITHUB_REPO_URL = "https://github.com/DiEr-TouShou/MiuiHomeStaticIcons"
-    const val GITHUB_LICENSE_URL = "https://github.com/DiEr-TouShou/MiuiHomeStaticIcons/blob/main/LICENSE"
 }

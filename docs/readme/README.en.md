@@ -4,6 +4,8 @@
 
 A minimalist, offline, zero-permission **Modern `libxposed` (API 101/102)** module and Miuix app that selectively disables `LayerAdaptiveIconDrawable` dynamic layer caching in HyperOS System Launcher (`com.miui.home`), rasterizes regular adaptive icons into single static `BitmapDrawable` instances, and caps oversized icon dimensions to significantly reduce launcher resident memory footprint.
 
+> Starting with v1.0.3, the project's original work is source-available under MITNC-1.1. This license is not OSI-approved. Versions released under GPL-3.0 remain under GPL-3.0. This change preserves all rights already granted.
+
 > ⚠️ **v1.0.2 Breaking Changes**:
 > 1. **Package Name Changed**: Starting with `v1.0.2`, the package name has changed from `io.local.miuihomestaticicons` to **`io.github.diertoushou.miuihomestaticicons`**. Direct in-place upgrades from `v1.0.1` or earlier are **not possible**; uninstall the old version first, then re-enable the new module in LSPosed Manager.
 > 2. **Runtime Requirement**: This release has fully migrated to the pure **Modern `libxposed` API (`minApiVersion=101`, `targetApiVersion=102`)** and requires a modern framework supporting libxposed 101+ (such as LSPosed v2.x+), eliminating deprecated legacy API warnings.
@@ -23,14 +25,14 @@ On-device comparison with the module disabled vs. enabled (`180 px`), distinguis
 
 > Regular launcher icons are converted to static `android.graphics.drawable.BitmapDrawable` instances, while dynamic system icons such as Clock, Calendar, Weather, and MAML icons remain fully intact.
 
-## v1.0.2 Highlights & UI
+## v1.0.3 Highlights & UI
 
 - **Native Miuix 3-Tab Interface** (built with `compose-miuix-ui/miuix`):
   - **Home**: Two-column Bento overview (activation status, target resolution, active hook count), Modern LSPosed connection & scope request banner, OS/framework/launcher metadata, and quick launcher restart action;
   - **Settings**: Real-time `libxposed` `RemotePreferences` sync for 5 hook toggles (sub-toggles auto-disable when the master switch is off), target icon resolution (`180 px` / `192 px` / `216 px`), confirmation dialog before restarting the launcher, and reset-to-defaults;
   - **About**: ~2/3-screen-height parallax collapsing Hero header, device & framework details, author card, and in-app dialogs for the full EULA, Privacy Notice, and Open-Source Acknowledgments.
 - **Multilingual & Dark Theme**: Instant switching across **简体中文 / 繁體中文 / English / 日本語 / 한국어** for both UI and EULA, with Follow System, Light, and OLED Pure Black Dark theme options.
-- **First-Launch EULA Gate**: Requires reading and accepting the GPL-3.0-aligned EULA and risk notice on initial launch.
+- Read and accept the updated MITNC-1.1 terms and risk notice to continue.
 - **Redesigned App Icon**: HyperOS vector Adaptive Icon featuring a centered 2×2 rounded launcher grid and a minimalist pointer at the bottom-right corner (including Android 13+ monochrome themed icon support).
 
 ## Usage
@@ -50,9 +52,11 @@ Requires **JDK 21 LTS**, **Android SDK (Platform 37.2 + Build-Tools 37.0.0)**, a
 
 The signed/unsigned release output is generated at `app/build/outputs/apk/release/app-release.apk`.
 
-## Open-Source License & EULA
+## License and user agreement
 
-- Open-Source License: [GNU General Public License v3.0 (GPL-3.0)](../../LICENSE)
+- Source-available license · [MIT + No Capture License (MITNC-1.1)](../../LICENSE)
+- Starting with v1.0.3, the project's original work is source-available under MITNC-1.1. This license is not OSI-approved.
+- Versions released under GPL-3.0 remain under GPL-3.0. This change preserves all rights already granted.
 - End-User License Agreement / User Notice & Disclaimer:
   - [简体中文 (EULA.md)](../../EULA.md)
   - [繁體中文 (EULA.zh-TW.md)](../eula/EULA.zh-TW.md)

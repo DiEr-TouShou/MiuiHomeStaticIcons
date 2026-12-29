@@ -84,7 +84,7 @@ private fun AnnotatedString.Builder.appendInlineMarkdown(
         withStyle(
             SpanStyle(
                 fontWeight = FontWeight.Normal,
-                color = if (boldContent.startsWith("与开源") || boldContent.startsWith("與開源") || boldContent.startsWith("Relationship") || boldContent.startsWith("オープンソースライセンス") || boldContent.startsWith("오픈소스 라이선스")) {
+                color = if (boldContent == "MITNC-1.1") {
                     accentColor
                 } else {
                     headingColor

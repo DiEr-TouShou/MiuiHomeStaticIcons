@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.diertoushou.miuihomestaticicons"
         minSdk = 31
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.0.2"
+        versionCode = 9
+        versionName = "1.0.3"
     }
 
     val keystoreFile = rootProject.file("keystore.jks")

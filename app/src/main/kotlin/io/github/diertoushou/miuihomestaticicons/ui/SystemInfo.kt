@@ -78,7 +78,9 @@ object SystemInfo {
 
     fun loadEulaAsset(context: Context, assetFileName: String): String {
         return runCatching {
-            context.assets.open("eula/$assetFileName").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val notice = context.assets.open("eula/$assetFileName").bufferedReader().use { it.readText() }
+            val license = context.assets.open("LICENSE").bufferedReader().use { it.readText() }
+            "$notice\n## MITNC-1.1\n\n$license"
         }.getOrElse {
             "Failed to load EULA document ($assetFileName)."
         }

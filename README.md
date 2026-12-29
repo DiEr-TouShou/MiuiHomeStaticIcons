@@ -4,6 +4,8 @@
 
 一个极简、无联网、零权限的 **Modern `libxposed` (API 101/102)** 模块与 Miuix 应用，用于选择性禁用 HyperOS 系统桌面（`com.miui.home`）的 `LayerAdaptiveIconDrawable` 动态分层缓存，将普通自适应图标光栅化为单张静态 `BitmapDrawable` 并限制超大图标尺寸，大幅降低系统桌面常驻内存占用。
 
+> 自 v1.0.3 起，本项目的原创部分采用 MITNC-1.1，源码可见，不属于 OSI 认可的开源软件。 此前依据 GPL-3.0 发布的版本继续适用 GPL-3.0，已授予的权利不受本次变更影响。
+
 > ⚠️ **v1.0.2 重大变更提示**：
 > 1. **包名已变更**：自 `v1.0.2` 起，包名由 `io.local.miuihomestaticicons` 变更为 **`io.github.diertoushou.miuihomestaticicons`**。从 `v1.0.1` 或更早版本升级时**无法覆盖安装**，请先卸载旧版并在 LSPosed 管理器中重新勾选启用新模块；
 > 2. **运行环境要求**：本版已全面迁移至纯 **Modern `libxposed` API（`minApiVersion=101`, `targetApiVersion=102`）**，需配合现代 LSPosed v2.x+ 等支持 libxposed 101+ 的框架使用，彻底消除旧版 API 废弃警告。
@@ -23,14 +25,14 @@
 
 > 普通桌面图标已转为静态 `android.graphics.drawable.BitmapDrawable`，同时完整保留系统时钟、日历、天气及 MAML 等动态图标。
 
-## v1.0.2 主要特性与界面
+## v1.0.3 主要特性与界面
 
 - **Miuix 原生质感 3 Tab 界面**（基于 `compose-miuix-ui/miuix`）：
   - **主页**：Bento 双栏激活状态/分辨率/生效规则数总览、Modern LSPosed 连接与作用域申请横幅、系统/框架/桌面版本信息与快捷重启入口；
   - **设置**：通过 `libxposed` `RemotePreferences` 实时同步 5 项 Hook 开关（总开关关闭时自动禁用子选项）、目标分辨率（`180 px` / `192 px` / `216 px`）、重启桌面确认弹窗（防误触）与恢复默认；
   - **关于**：约 2/3 屏幕高度视差折叠 Hero 展示区、设备与框架信息、作者卡片、应用内完整 EULA / 隐私声明 / 开源致谢弹窗。
 - **多语言与深色主题**：内置 **简体中文 / 繁體中文 / English / 日本語 / 한국어** 5 种界面与 EULA 语言即时切换，支持跟随系统 / 浅色 / OLED 纯黑深色主题。
-- **首次启动协议门禁**：初次打开需阅读并同意 GPL-3.0 对齐的 EULA 与风险提示后方可进入。
+- 请阅读并同意更新后的 MITNC-1.1 许可条款与风险提示。
 - **全新图标**：居中 2×2 圆角桌面网格 + 右下角极简指针的 HyperOS 矢量 Adaptive Icon（含 Android 13+ 单色主题图标）。
 
 ## 使用方法
@@ -50,9 +52,11 @@
 
 产物输出至 `app/build/outputs/apk/release/app-release.apk`。
 
-## 开源协议与用户协议
+## 许可与用户协议
 
-- 开源许可证：[GNU General Public License v3.0 (GPL-3.0)](./LICENSE)
+- 源码可见许可 · [MIT + No Capture License (MITNC-1.1)](./LICENSE)
+- 自 v1.0.3 起，本项目的原创部分采用 MITNC-1.1，源码可见，不属于 OSI 认可的开源软件。
+- 此前依据 GPL-3.0 发布的版本继续适用 GPL-3.0，已授予的权利不受本次变更影响。
 - 最终用户许可协议 / 使用须知与免责声明：
   - [简体中文 (EULA.md)](./EULA.md)
   - [繁體中文 (EULA.zh-TW.md)](./docs/eula/EULA.zh-TW.md)
